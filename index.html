@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Имена Бога | Указатели</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', sans-serif;
+            background: #fdf8e7;
+            background-image: radial-gradient(circle at 10% 20%, rgba(218, 178, 115, 0.08) 0%, rgba(0,0,0,0) 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            background: #fff6e8;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(100, 70, 30, 0.15);
+            padding: 30px 30px 40px;
+            border: 1px solid #f0dbb4;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header .studio-link {
+            display: inline-block;
+            font-size: 1rem;
+            color: #b48a62;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dashed #b48a62;
+            padding-bottom: 2px;
+            transition: 0.2s;
+        }
+
+        .header .studio-link:hover {
+            color: #8b6b4a;
+            border-bottom-color: #8b6b4a;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: #4a3520;
+            margin-top: 6px;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            color: #7a5a3a;
+            font-weight: 300;
+        }
+
+        /* Сетка карточек */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Карточка имени */
+        .name-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e6dacb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 130px;
+        }
+
+        .name-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.10);
+            border-color: #c4a88a;
+        }
+
+        .name-card .name-rus {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #4a3520;
+        }
+
+        .name-card .name-translation {
+            font-size: 0.9rem;
+            color: #b48a62;
+            margin-top: 4px;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 20, 10, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fffcf5;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 32px;
+            padding: 35px 30px 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            position: relative;
+            border: 1px solid #e6dacb;
+            text-align: left;
+        }
+
+        .modal-content .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            line-height: 1;
+            color: #b48a62;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0 8px;
+            transition: 0.2s;
+        }
+
+        .modal-content .close-btn:hover {
+            color: #7a5a3a;
+            transform: scale(1.1);
+        }
+
+        .modal-content .hebrew {
+            font-size: 2.2rem;
+            color: #4a3520;
+            margin-bottom: 10px;
+            font-family: 'Segoe UI', 'Arial Unicode MS', sans-serif;
+        }
+
+        .modal-content .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4a3520;
+        }
+
+        .modal-content .modal-translation {
+            font-size: 1.2rem;
+            color: #b48a62;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f0e6d8;
+            padding-bottom: 15px;
+        }
+
+        .modal-content .section {
+            margin-top: 18px;
+        }
+
+        .modal-content .section-label {
+            font-weight: 600;
+            color: #7a5a3a;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .modal-content .section-text {
+            color: #3e2c1a;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .modal-content .section-text.verses {
+            background: #f4ede4;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-style: italic;
+        }
+
+        .modal-content .section-text.meaning {
+            border-left: 3px solid #b48a62;
+            padding-left: 15px;
+            margin-top: 5px;
+        }
+
+        .modal-content .footer-note {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #a58d7a;
+            border-top: 1px solid #f0e6d8;
+            padding-top: 20px;
+        }
+
+        /* Футер */
+        .footer {
+            margin-top: 10px;
+            border-top: 1px solid #e6dacb;
+            padding-top: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer .studio-link {
+            color: #b48a62;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            border-bottom: 1px dashed #b48a62;
+            padding-bottom: 2px;
+            transition: 0.2s;
+        }
+
+        .footer .studio-link:hover {
+            color: #8b6b4a;
+            border-bottom-color: #8b6b4a;
+        }
+
+        .footer .small-note {
+            color: #a58d7a;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            .app-container { padding: 20px 15px; }
+            .header h1 { font-size: 1.8rem; }
+            .cards-grid { gap: 15px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+            .name-card { min-height: 100px; padding: 15px 8px; }
+            .name-card .name-rus { font-size: 1rem; }
+            .modal-content { padding: 25px 20px; }
+            .modal-content .modal-title { font-size: 1.6rem; }
+            .modal-content .hebrew { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ШАПКА -->
+        <div class="header">
+            <a href="https://vk.com/ykazateli_of_christ" target="_blank" class="studio-link">
+                🕯️ Библейская студия анимации «Указатели»
+            </a>
+            <h1>🌟 Имена Бога</h1>
+            <p class="subtitle">15 имён, открывающих характер Творца</p>
+        </div>
+
+        <!-- СЕТКА КАРТОЧЕК -->
+        <div class="cards-grid" id="nameGrid">
+            <!-- Карточки будут добавлены через JavaScript -->
+        </div>
+
+        <!-- ФУТЕР -->
+        <div class="footer">
+            <a href="https://vk.com/ykazateli_of_christ" target="_blank" class="studio-link">
+                🕯️ Познавайте глубину Божьих имён вместе с «Указателями»
+            </a>
+            <span class="small-note">Переходите в группу, чтобы не пропустить новые проекты</span>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="nameModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+            <div id="modalBody">
+                <!-- Содержимое будет добавлено через JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ ДАННЫЕ ============
+        const namesData = [
+            {
+                name: "Адонай",
+                hebrew: "אֲדֹנָי",
+                translation: "Господь, Владыка",
+                verses: "Быт. 15:2, Исх. 4:10",
+                meaning: "Подчёркивает, что Бог — наш любящий Владыка, имеющий полную власть, но также заботящийся о нас, как о Своём народе. Это имя напоминает нам о смирении и правильном порядке в нашей жизни."
+            },
+            {
+                name: "Эль Элион",
+                hebrew: "אֵל עֶלְיוֹן",
+                translation: "Бог Всевышний",
+                verses: "Быт. 14:18-20, Пс. 56:3",
+                meaning: "Подчеркивает суверенную власть Бога над всей вселенной. Он выше всех правителей, сил и обстоятельств. Это имя даёт нам уверенность, что всё в мире находится под Его контролем."
+            },
+            {
+                name: "Элохим",
+                hebrew: "אֱלֹהִים",
+                translation: "Бог (Творец, Судья)",
+                verses: "Быт. 1:1, Втор. 10:17",
+                meaning: "Подчёркивает Бога как могущественного Творца и Верховного Судью. Оно стоит в начале Библии и показывает, что именно Он начал всё творение и имеет право судить мир по Своей справедливости."
+            },
+            {
+                name: "Эль Рои",
+                hebrew: "אֵל רֳאִי",
+                translation: "Бог Видящий",
+                verses: "Быт. 16:13",
+                meaning: "Приносит глубокое утешение: Бог видит нас в самых трудных и одиноких ситуациях. Он видит не только наши поступки, но и наши сердца, наши нужды и наши страдания."
+            },
+            {
+                name: "Эль Шаддай",
+                hebrew: "אֵל שַׁדַּי",
+                translation: "Бог Всемогущий",
+                verses: "Быт. 17:1, Быт. 28:3",
+                meaning: "Указывает на абсолютную силу и достаточность Бога. Он способен сделать невозможное и обеспечить всё необходимое для исполнения Своих обещаний. Это имя укрепляет нашу веру в самые трудные времена."
+            },
+            {
+                name: "Иегова (Яхве)",
+                hebrew: "יְהוָה",
+                translation: "Сущий, «Я есть Тот, Кто Я есть»",
+                verses: "Исх. 3:14-15",
+                meaning: "Самое святое и личное имя Бога. Оно говорит о Его вечности, независимости и верности. Важное примечание: «Яхве» — это наиболее вероятное произношение, а «Иегова» — более поздняя, но очень распространённая форма. Обе формы означают одно и то же."
+            },
+            {
+                name: "Иегова-Ире",
+                hebrew: "יְהוָה יִרְאֶה",
+                translation: "Господь усмотрит / Господь обеспечит",
+                verses: "Быт. 22:14",
+                meaning: "Имя, которое учит нас, что Бог всегда предусматривает решение и обеспечивает наши нужды, даже когда ситуация кажется безвыходной."
+            },
+            {
+                name: "Иегова-Мекаддишкем",
+                hebrew: "יְהוָה מְקַדִּשְׁכֶם",
+                translation: "Господь, освящающий вас",
+                verses: "Исх. 31:13, Лев. 20:8",
+                meaning: "Показывает, что Бог отделяет Свой народ для Себя и делает его святым. Освящение — это не наш труд, а Его дар и работа в нас."
+            },
+            {
+                name: "Иегова-Нисси",
+                hebrew: "יְהוָה נִסִּי",
+                translation: "Господь — моё знамя",
+                verses: "Исх. 17:15",
+                meaning: "Знамя — символ победы и места сбора. Это имя говорит, что Бог — наш источник победы и наш центр, вокруг которого мы собираемся в битве."
+            },
+            {
+                name: "Иегова-Раах",
+                hebrew: "יְהוָה רֹעִי",
+                translation: "Господь — Пастырь мой",
+                verses: "Пс. 22:1 (23:1)",
+                meaning: "Одно из самых любимых имён, раскрывающее Бога как нежного, заботливого Пастыря, который ведёт, защищает и питает Своих овец."
+            },
+            {
+                name: "Иегова-Рафа",
+                hebrew: "יְהוָה רֹפְאֶךָ",
+                translation: "Господь — Целитель твой",
+                verses: "Исх. 15:26",
+                meaning: "Это обещание физического и духовного исцеления. Оно напоминает нам, что Бог может восстановить нас во всей полноте."
+            },
+            {
+                name: "Иегова Саваоф",
+                hebrew: "יְהוָה צְבָאוֹת",
+                translation: "Господь воинств (небесных сил)",
+                verses: "1 Цар. 1:3, Иер. 9:15",
+                meaning: "Показывает Бога как всемогущего Владыку небесных армий. Он является Защитником и Вождём, Который сражается за Свой народ."
+            },
+            {
+                name: "Иегова-Шалом",
+                hebrew: "יְהוָה שָׁלוֹם",
+                translation: "Господь — мир",
+                verses: "Суд. 6:24",
+                meaning: "Обещает нам совершенный покой и мир, который приходит только от Бога. Он — источник истинного мира, независимо от внешних обстоятельств."
+            },
+            {
+                name: "Иегова-Цидкейну",
+                hebrew: "יְהוָה צִדְקֵנוּ",
+                translation: "Господь — наша праведность",
+                verses: "Иер. 23:6",
+                meaning: "Открывает истину, что мы не можем стать праведными своими силами. Праведность — это дар от Бога, который Он даёт нам через веру в Иисуса Христа."
+            },
+            {
+                name: "Иегова-Шамма",
+                hebrew: "יְהוָה שָׁמָּה",
+                translation: "Господь там",
+                verses: "Иез. 48:35",
+                meaning: "Имя, полное надежды, которое говорит о вечном присутствии Бога в будущем. Это также напоминание, что Он всегда «там», где мы находимся, и никогда не оставляет Свой народ."
+            }
+        ];
+
+        // ============ ОТРИСОВКА КАРТОЧЕК ============
+        const grid = document.getElementById('nameGrid');
+        const modal = document.getElementById('nameModal');
+        const modalBody = document.getElementById('modalBody');
+        const closeBtn = document.getElementById('closeModalBtn');
+
+        function renderCards() {
+            grid.innerHTML = '';
+            namesData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'name-card';
+                card.innerHTML = `
+                    <div class="name-rus">${item.name}</div>
+                    <div class="name-translation">${item.translation}</div>
+                `;
+                card.addEventListener('click', () => openModal(index));
+                grid.appendChild(card);
+            });
+        }
+
+        // ============ МОДАЛЬНОЕ ОКНО ============
+        function openModal(index) {
+            const data = namesData[index];
+            modalBody.innerHTML = `
+                <div class="hebrew">${data.hebrew}</div>
+                <div class="modal-title">${data.name}</div>
+                <div class="modal-translation">${data.translation}</div>
+                <div class="section">
+                    <div class="section-label">📖 Библейские ссылки</div>
+                    <div class="section-text verses">${data.verses}</div>
+                </div>
+                <div class="section">
+                    <div class="section-label">🕯️ Смысл и значение</div>
+                    <div class="section-text meaning">${data.meaning}</div>
+                </div>
+                <div class="footer-note">Студия библейской анимации «Указатели»</div>
+            `;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Запрещаем прокрутку страницы
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = ''; // Возвращаем прокрутку
+        }
+
+        // ============ СОБЫТИЯ ============
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Закрытие по кнопке Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ============ ЗАПУСК ============
+        renderCards();
+    </script>
+</body>
+</html>
